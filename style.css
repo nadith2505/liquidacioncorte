@@ -1,0 +1,135 @@
+/* === Estilos básicos, sin dependencias === */
+:root{
+  --siu-blue-900:#0c1b45;   /* azul muy oscuro (franja) */
+  --siu-blue-800:#12326f;   /* azul encabezados */
+  --siu-blue-700:#1a3f8b;   /* azul botones */
+  --siu-blue-600:#2857b9;
+  --siu-teal-400:#19b7b2;   /* acento verdiazul */
+  --siu-bg:#ffffff;         /* fondo claro principal */
+  --siu-text:#102a43;       /* texto */
+  --line:rgba(16,26,43,.12);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color:var(--fg);
+  background: radial-gradient(1000px 600px at 10% -10%, #1d2544 0%, transparent 55%),
+              radial-gradient(900px 600px at 110% 10%, #1b2442 0%, transparent 55%),
+              var(--bg);
+}
+
+.wrap{max-width:1000px; margin:0 auto; padding: 20px 16px}
+
+.banner{
+  background: linear-gradient(120deg, rgba(34,211,238,.18), rgba(167,139,250,.18));
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.banner h1{
+  margin:0 0 6px;
+  font-size: clamp(28px, 5vw, 40px);
+  letter-spacing:.3px;
+}
+.banner .subtitle{
+  margin:0;
+  color:var(--muted);
+  font-size: clamp(14px, 2.5vw, 16px);
+}
+
+.main{padding-block: 18px 36px}
+
+.grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap:14px;
+  margin-top: 8px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px 16px;
+  border-radius:14px;
+  background:linear-gradient(180deg, var(--btn-bg), #0b1020);
+  border:1px solid var(--btn-border);
+  color:var(--fg);
+  text-decoration:none;
+  font-weight:600;
+  letter-spacing:.2px;
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.btn:hover{
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--btn-border));
+  box-shadow: 0 6px 16px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.btn:active{ transform: translateY(0) }
+
+.foot{
+  border-top:1px solid rgba(255,255,255,.08);
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.02));
+  color:var(--muted);
+}
+
+/* Páginas internas comparten estilos simples */
+.page{
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background: var(--bg);
+  color:var(--fg);
+}
+.page header{
+  padding:20px 16px;
+  background: linear-gradient(120deg, rgba(167,139,250,.18), rgba(34,211,238,.18));
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.page header .wrap{padding:0}
+.page main{padding:20px 16px}
+.back{
+  display:inline-block;
+  margin-top:8px;
+  color:var(--accent);
+  text-decoration:none;
+}
+.back:hover{text-decoration:underline}
+
+
+/* ====== SIUGJ-like Theme for index ====== */
+body.siugj-theme{ background: var(--siu-bg); color: var(--siu-text); }
+.topbar{ height: 42px; background: var(--siu-blue-900); }
+
+.siugj-banner{
+  background: linear-gradient(120deg, rgba(25,183,178,.20), rgba(26,63,139,.35)), var(--siu-blue-800);
+  border-bottom:1px solid var(--line);
+  color:#fff;
+}
+.hero{
+  display:flex; align-items:center; gap:20px; padding:22px 16px;
+}
+.logo{ width: 170px; height:auto; display:block; }
+.hero-text h1{
+  margin:0 0 6px; font-size:clamp(26px, 5vw, 38px); letter-spacing:.2px; color:#fff;
+}
+.hero-text .subtitle{ margin:0; opacity:.9; color:#e8eefc; }
+
+.suigj-nav{ background:#f2f4f7; }
+
+.suigj-main .grid .btn.siu{
+  background:#fff;
+  border:1px solid var(--line);
+  color:var(--siu-blue-700);
+}
+.suigj-main .grid .btn.siu:hover{
+  border-color:rgba(26,63,139,.35);
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+  transform: translateY(-1px);
+}
+
+.siugj-foot{
+  background:#f9fafb;
+  border-top:1px solid var(--line);
+  color:#4b5563;
+}

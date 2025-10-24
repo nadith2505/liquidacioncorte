@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Calculadora Actuarial – D.1296/2022 (acordeones + fórmulas)</title>
+<style>
+  :root{--bg:#f7f8fb;--card:#fff;--ink:#111827;--muted:#6b7280;--accent:#2563eb;--warn:#d97706;--ok:#16a34a;--line:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{padding:24px 16px 8px;max-width:1100px;margin:0 auto}
+  h1{margin:0 0 8px;font-size:20px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+  .grid{display:grid;gap:16px}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h2{font-size:16px;margin:0 0 6px}
+  .card .body{padding:16px}
+  label{font-weight:600;font-size:12px;display:block;margin:8px 0 6px}
+  input,select,button{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#111827;outline:none;transition:border .2s,box-shadow .2s;font:inherit}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .hint{color:var(--muted);font-size:12px}
+  .row{display:flex;gap:12px;align-items:center}.row>*{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+  .btn.secondary{background:#1118270d;color:#111827;border:1px solid var(--line)}
+  .btn.ok{background:var(--ok)} .btn.warn{background:var(--warn)}
+  .period{border:1px dashed var(--line);border-radius:12px;padding:12px;background:#fafafa}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:600}
+  .out{padding:16px;border-top:1px dashed var(--line);background:#fafcff;border-radius:0 0 16px 16px}
+  table{width:100%;border-collapse:collapse;margin-top:8px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .msg{border:1px solid var(--line);background:#fff;border-left:4px solid #dc2626;padding:10px 12px;border-radius:8px;color:#991b1b;margin-top:8px}
+
+  /* Acordeones (opcionales) */
+  details.acd{border:1px dashed var(--line);border-radius:12px;background:#fff}
+  details.acd summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:700;display:flex;align-items:center;gap:8px}
+  details.acd summary::before{content:"▸";font-size:14px;transform:translateY(-1px);color:#334155}
+  details.acd[open] summary::before{content:"▾"}
+  details.acd .box{padding:0 16px 16px}
+  details.formulas{border-top:1px dashed var(--line);background:#fff;border-radius:0 0 16px 16px}
+  details.formulas summary{cursor:pointer;padding:12px 16px;font-weight:700}
+  .fx{padding:0 16px 16px}
+  .fx pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:12px;overflow:auto;line-height:1.35;font-size:12.5px}
+  .fx .actions{display:flex;gap:8px;margin:8px 0 0}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:#f8fafc;color:#334155}
+
+/* Pie de página institucional */
+footer.foot{border-top:1px solid var(--line);background:var(--card)}
+footer.foot .inner{max-width:1100px;margin:0 auto;padding:12px 16px;text-align:center;
+  font-weight:700;letter-spacing:.3px;color:#334155}
+</style>
+</head>
+<body>
+<header>
+  <h1>Calculadora Actuarial – Periodos omitidos (Decreto 1296 de 2022)</h1>
+  <div class="hint">Con paneles plegables para los campos <strong>opcionales</strong> y fórmulas paso a paso.</div>
+</header>
+
+<main class="wrap grid">
+
+  <!-- Obligatorios -->
+  <section class="card">
+    <div class="body grid two">
+      <div>
+        <h2>Datos del trabajador</h2>
+        <label>Género *</label>
+        <select id="genero" required><option value="">Seleccionar</option><option value="M">Masculino</option><option value="F">Femenino</option></select>
+      </div>
+      <div>
+        <label>Fecha de nacimiento *</label>
+        <input id="nac" type="date" required />
+      </div>
+      <div>
+        <label>Semanas cotizadas antes del periodo de omisión *</label>
+        <input id="sem_prev" type="number" min="0" step="0.01" placeholder="0" required />
+      </div>
+      <div>
+        <label>Salario devengado en FC (SB) * <span class="hint">COP</span></label>
+        <input id="sb" type="number" min="0" step="0.01" placeholder="0" required />
+      </div>
+      <div>
+        <label>SMLV en FC * <span class="hint">para topes</span></label>
+        <input id="smlv_fc" type="number" min="0" step="1" placeholder="p.ej. 1300000" required />
+      </div>
+    </div>
+  </section>
+
+  <!-- Opcional: aportante -->
+  <section class="card">
+    <details class="acd">
+      <summary>Datos del aportante (opcional)</summary>
+      <div class="box grid two">
+        <div>
+          <label>Tipo de documento</label>
+          <select id="ap_tipo"><option value="">Seleccione</option><option>CC</option><option>NIT</option><option>CE</option><option>PA</option></select>
+        </div>
+        <div>
+          <label>Número de documento</label>
+          <input id="ap_doc" type="text" placeholder="(opcional)" />
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Periodos (obligatorio al menos uno) -->
+  <section class="card" id="periodosCard">
+    <div class="body">
+      <h2>Información del periodo omiso</h2>
+      <div id="periodos"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn secondary" id="addPeriodo" type="button">+ Agregar periodo</button>
+        <button class="btn ok" id="demo" type="button">Cargar ejemplo</button>
+        <div class="hint">Para discontinuos, agrega varios tramos.</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <details class="acd">
+        <summary>Actualización por DTF pensional (opcional)</summary>
+        <div class="box grid two">
+          <div>
+            <label>Fecha de Cálculo</label>
+            <input id="fecha_calc" type="date" />
+          </div>
+          <div>
+            <label>IPC anual previo (%)</label>
+            <input id="ipc" type="number" step="0.01" placeholder="p.ej. 7.2" />
+            <div class="hint">DTF pensional = 1,03 × (1 + IPC). Prorrateo por días.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="body">
+      <details class="acd">
+        <summary>Ajustes SR/SMN (opcional)</summary>
+        <div class="box">
+          <div class="row">
+            <div>
+              <label>Método SR</label>
+              <select id="modo_smn"><option value="auto">Auto (SMN FR/FC por edad)</option><option value="manual">Manual (ingresar factor)</option></select>
+            </div>
+            <div id="factorBox" style="display:none">
+              <label>Factor SMN (FR/FC) – si eliges “Manual”</label>
+              <input id="factor_manual" type="number" step="0.000001" placeholder="1.234567" />
+            </div>
+          </div>
+          <div class="hint">SR = SB × (SMN<sub>FR</sub>/SMN<sub>FC</sub>).</div>
+        </div>
+      </details>
+    </div>
+
+    <div class="body">
+      <details class="acd">
+        <summary>Reglas especiales (opcional)</summary>
+        <div class="box grid two">
+          <div>
+            <label>¿Cumplía requisitos antes de 2014? (transición 60 H / 55 M)</label>
+            <select id="pre2014"><option value="no">No</option><option value="si">Sí</option></select>
+          </div>
+          <div>
+            <label>Usar literal (ii) de ER con t₁</label>
+            <select id="usar_t1"><option value="no">No</option><option value="si">Sí (t₁ = t + tiempo previo)</option></select>
+          </div>
+          <div>
+            <label>Tope PR (SMLV)</label>
+            <input id="tope_pr" type="number" min="1" step="1" value="25" />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="body row">
+      <button class="btn" id="calcular" type="button">CALCULAR</button>
+      <button class="btn secondary" id="reset" type="button">Limpiar</button>
+    </div>
+
+    <div class="body" id="mensajes"></div>
+    <div class="out" id="salida" hidden></div>
+
+    <details class="formulas" id="fxBox" hidden>
+      <summary>Fórmulas y sustituciones (clic para ver/ocultar)</summary>
+      <div class="fx">
+        <div class="tag">Paso a paso del cálculo</div>
+        <pre id="fxText" class="mono"></pre>
+        <div class="actions">
+          <button class="btn secondary" id="copyFx" type="button">Copiar fórmulas</button>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script>
+/* --------- utilidades básicas --------- */
+function $(id){return document.getElementById(id);}
+function fmtCOP(n){return isFinite(n)?n.toLocaleString('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}):'—';}
+function fmt(n){return isFinite(n)?n.toLocaleString('es-CO',{maximumFractionDigits:6}):'—';}
+function dISO(d){return d.toISOString().slice(0,10);}
+function daysBetween(d1,d2){return (Date.UTC(d2.getFullYear(),d2.getMonth(),d2.getDate())-Date.UTC(d1.getFullYear(),d1.getMonth(),d1.getDate()))/86400000;}
+function yearsFrac(d1,d2){return daysBetween(d1,d2)/365.25;}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+
+/* --------- tablas --------- */
+var SMN={12:1,13:1.006649,14:1.135599,15:1.206678,16:1.279752,17:1.354687,18:1.431251,19:1.509273,20:1.588504,21:1.668693,22:1.749612,23:1.830933,24:1.912388,25:1.993652,26:2.074416,27:2.154318,28:2.233031,29:2.310209,30:2.385489,31:2.458524,32:2.528971,33:2.596463,34:2.660676,35:2.721264,36:2.777921,37:2.830357,38:2.878287,39:2.941441,40:2.959570,41:2.992482,42:3.020004,43:3.041946,44:3.058210,45:3.068682,46:3.073323,47:3.072096,48:3.065019,49:3.052111,50:3.033468,51:3.009187,52:2.979401,53:2.944284,54:2.904026,55:2.858858,56:2.809030,57:2.754790,58:2.696446,59:2.634304,60:2.568691,61:2.499933,62:2.428355,63:2.354341,64:2.278237,65:2.200368,66:2.121119,67:2.040814,68:1.959800,69:1.878421,70:1.796985,71:1.715798};
+function smnByDate(nac,fecha){
+  var age=yearsFrac(nac,fecha);
+  var a=Math.max(12,Math.min(71,Math.floor(age)));
+  var v1=SMN[a], v2=SMN[Math.min(71,a+1)];
+  var base=new Date(nac.getFullYear()+a,nac.getMonth(),nac.getDate());
+  var d1=Math.max(0,Math.min(365.25,daysBetween(base,fecha)));
+  return (d1*v2+(365.25-d1)*v1)/365.25;
+}
+var FAC={
+  M:{55:{f1:258.712212,f2:0.369543},56:{f1:255.775386,f2:0.381199},57:{f1:252.738260,f2:0.393132},58:{f1:249.598775,f2:0.405334},59:{f1:246.355000,f2:0.417797},60:{f1:243.005182,f2:0.430511},61:{f1:239.546338,f2:0.443465},62:{f1:235.977078,f2:0.456646},63:{f1:232.296362,f2:0.470038},64:{f1:228.506137,f2:0.483532},65:{f1:224.606020,f2:0.497111},66:{f1:220.596052,f2:0.510762},67:{f1:216.476560,f2:0.524466},68:{f1:212.248425,f2:0.538207},69:{f1:207.912956,f2:0.551966},70:{f1:203.471943,f2:0.565725},71:{f1:198.927674,f2:0.579465},72:{f1:194.283137,f2:0.593165},73:{f1:189.541818,f2:0.606808},74:{f1:184.707913,f2:0.620372},75:{f1:179.786208,f2:0.633837},76:{f1:174.782204,f2:0.647184},77:{f1:169.702078,f2:0.660392},78:{f1:164.552725,f2:0.673442},79:{f1:159.341662,f2:0.686313},80:{f1:154.077066,f2:0.698988},81:{f1:148.767735,f2:0.711448},82:{f1:143.423124,f2:0.723675},83:{f1:138.053206,f2:0.735655},84:{f1:132.668444,f2:0.747370},85:{f1:127.279561,f2:0.758807},86:{f1:121.897577,f2:0.769955},87:{f1:116.533716,f2:0.780801},88:{f1:111.199165,f2:0.791336},89:{f1:105.904739,f2:0.801555},90:{f1:100.661169,f2:0.811453}},
+  F:{55:{f1:243.005182,f2:0.311687},56:{f1:239.546338,f2:0.322235},57:{f1:235.977078,f2:0.333081},58:{f1:232.296362,f2:0.344225},59:{f1:228.506137,f2:0.355667},60:{f1:224.606020,f2:0.367403},61:{f1:220.596052,f2:0.379431},62:{f1:216.476560,f2:0.391747},63:{f1:212.248425,f2:0.404345},64:{f1:207.912956,f2:0.417217},65:{f1:203.471943,f2:0.430356},66:{f1:198.927674,f2:0.443751},67:{f1:194.283137,f2:0.457390},68:{f1:189.541818,f2:0.471261},69:{f1:184.707913,f2:0.485348},70:{f1:179.786208,f2:0.499635},71:{f1:174.782204,f2:0.514104},72:{f1:169.702078,f2:0.528734},73:{f1:164.552725,f2:0.543503},74:{f1:159.341662,f2:0.558388},75:{f1:154.077066,f2:0.573365},76:{f1:148.767735,f2:0.588406},77:{f1:143.423124,f2:0.603484},78:{f1:138.053206,f2:0.618571},79:{f1:132.668444,f2:0.633634},80:{f1:127.279561,f2:0.648645},81:{f1:121.897577,f2:0.663572},82:{f1:116.533716,f2:0.678385},83:{f1:111.199165,f2:0.693051},84:{f1:105.904739,f2:0.707542},85:{f1:100.661169,f2:0.721827},86:{f1:95.478330,f2:0.735880},87:{f1:90.365266,f2:0.749677},88:{f1:85.329825,f2:0.763196},89:{f1:80.378652,f2:0.776422},90:{f1:75.516659,f2:0.789343}}
+};
+
+/* --------- UI periodos --------- */
+function addPeriodo(){
+  var cont=document.getElementById('periodos');
+  if(!cont) return;
+  var idx=cont.children.length+1;
+  var wrap=document.createElement('div');
+  wrap.className='period';
+  wrap.innerHTML='<div class="grid two">'+
+    '<div><label>Fecha de inicio '+idx+'</label><input type="date" class="ini"></div>'+
+    '<div><label>Fecha final '+idx+'</label><input type="date" class="fin"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:8px"><span class="pill">Periodo #'+idx+
+    '</span><button class="btn warn" type="button">Quitar</button></div>';
+  wrap.querySelector('button').onclick=function(){wrap.remove();};
+  cont.appendChild(wrap);
+}
+
+/* --------- inicio seguro --------- */
+window.addEventListener('DOMContentLoaded', function(){
+  // mostrar siempre un periodo inicial
+  addPeriodo();
+
+  // listeners seguros (sin operador ?. )
+  var btnAdd=document.getElementById('addPeriodo');
+  if(btnAdd){btnAdd.addEventListener('click', addPeriodo);}
+
+  var btnReset=document.getElementById('reset');
+  if(btnReset){btnReset.addEventListener('click', function(){location.reload();});}
+
+  var btnDemo=document.getElementById('demo');
+  if(btnDemo){btnDemo.addEventListener('click', function(){
+    $('genero').value='M';
+    $('nac').value='1970-06-15';
+    $('sem_prev').value=850; $('sb').value=3500000; $('smlv_fc').value=1300000;
+    var pre=document.getElementById('pre2014'); if(pre) pre.value='no';
+    var ut1=document.getElementById('usar_t1'); if(ut1) ut1.value='si';
+    var cont=document.getElementById('periodos');
+    var first=cont.querySelector('.period');
+    if(first){
+      first.querySelector('.ini').value='2015-01-01';
+      first.querySelector('.fin').value='2018-06-30';
+    }
+    window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  });}
+
+  var modo=document.getElementById('modo_smn');
+  if(modo){
+    modo.addEventListener('change', function(){
+      var box=document.getElementById('factorBox');
+      if(box) box.style.display = (modo.value==='manual') ? 'block' : 'none';
+    });
+  }
+
+  var btnCalc=document.getElementById('calcular');
+  if(btnCalc){btnCalc.addEventListener('click', calcular);}
+});
+
+/* --------- manejador global de errores (muestra en pantalla) --------- */
+window.onerror=function(msg,src,line,col,err){
+  var m=document.getElementById('mensajes');
+  if(m){ m.innerHTML='<div class="msg"><strong>Error JS:</strong> '+msg+'<br><small>'+src+':'+line+':'+col+'</small></div>'; }
+  return false;
+};
+
+/* ====================== CÁLCULO ====================== */
+function calcular(){
+  var mensajes=$('mensajes'); mensajes.innerHTML='';
+  var out=$('salida'); out.hidden=true; out.innerHTML='';
+  var fxBox=$('fxBox'); var fxText=$('fxText'); fxBox.hidden=true; fxText.textContent='';
+
+  function showErr(txt,e){ mensajes.innerHTML='<div class="msg"><strong>Error:</strong> '+txt+(e?'<br><span class="mono">'+(e.message||e)+'</span>':'')+'</div>'; }
+
+  try{
+    var genero=$('genero').value, nacStr=$('nac').value;
+    var semPrev=parseFloat($('sem_prev').value||'0');
+    var SB0=parseFloat($('sb').value||'0');
+    var SMLV=parseFloat($('smlv_fc').value||'0');
+    var topePRsmlv = document.getElementById('tope_pr') ? parseFloat($('tope_pr').value||'25') : 25;
+    var pre2014 = document.getElementById('pre2014') ? ($('pre2014').value==='si') : false;
+    var usarT1 = document.getElementById('usar_t1') ? ($('usar_t1').value==='si') : false;
+
+    if(!genero||!nacStr||!(semPrev>=0)||!(SB0>0)||!(SMLV>0)){ showErr('Completa género, nacimiento, semanas previas, SB y SMLV.'); return; }
+    var nac=new Date(nacStr);
+
+    // periodos
+    var cont=document.getElementById('periodos');
+    var items=[].slice.call(cont.querySelectorAll('.period'));
+    var periodos=items.map(function(p){
+      var i=p.querySelector('.ini').value, f=p.querySelector('.fin').value;
+      if(!i||!f) return null;
+      var di=new Date(i), df=new Date(f);
+      return di<=df ? {di:di, df:df} : null;
+    }).filter(function(x){return !!x;});
+    if(!periodos.length){ showErr('Agrega al menos un periodo con fechas válidas.'); return; }
+    periodos.sort(function(a,b){return a.df-b.df;});
+    var FC=periodos[periodos.length-1].df;
+
+    // t
+    var t=periodos.reduce(function(acc,p){return acc+yearsFrac(p.di,p.df);},0);
+
+    // ER
+    var ER=new Date(nac.getFullYear()+(pre2014?(genero==='M'?60:55):(genero==='M'?62:57)),nac.getMonth(),nac.getDate());
+
+    // SemMin
+    var yearER=ER.getFullYear();
+    var tablaSemMin={2004:1000,2005:1050,2006:1075,2007:1100,2008:1125,2009:1150,2010:1175,2011:1200,2012:1225,2013:1250,2014:1275};
+    var SemMin=(yearER<=2004)?1000:(yearER>=2015?1300:(tablaSemMin[yearER]||1300));
+
+    // t1 y FR
+    var semanasPorAnio=52.17857;
+    var t1 = usarT1 ? (t + (semPrev/semanasPorAnio)) : t;
+    var diasCumple = (7*SemMin) - ((usarT1?t1:t)*365.25);
+    var fechaCumpleSem = new Date(FC.getTime() + Math.max(0,diasCumple)*86400000);
+    var FR = (ER>fechaCumpleSem) ? ER : fechaCumpleSem;
+
+    var n = Math.max(0, yearsFrac(FC, FR));
+
+    // topes SB
+    var fechaL100 = new Date('1994-04-01');
+    var fechaL797 = new Date('2003-01-29');
+    var SB = SB0; var topSB = 25*SMLV;
+    if(FC < fechaL100){ topSB = 15*SMLV; } else if(FC < fechaL797){ topSB = 20*SMLV; }
+    SB = clamp(SB, 1*SMLV, topSB);
+
+    // SMN
+    var smnFC=smnByDate(nac,FC), smnFR=smnByDate(nac,FR);
+    var modo = document.getElementById('modo_smn') ? $('modo_smn').value : 'auto';
+    var factorSMN=1;
+    if(modo==='manual'){
+      factorSMN=parseFloat(($('factor_manual') && $('factor_manual').value) || '1');
+      if(!(factorSMN>0)){ showErr('Ingresa un factor SMN manual válido (>0).'); return; }
+    }else{
+      factorSMN=smnFR/smnFC;
+    }
+
+    // SR, TR
+    var SR = SB * factorSMN;
+    var s = SR / SMLV;
+    var TR_base = clamp((65.5 - 0.5*s)/100, 0.55, 0.80);
+
+    var semanasOmitidas = t*semanasPorAnio;
+    var semTotalRef = usarT1 ? (semPrev + semanasOmitidas) : Math.min(SemMin, semPrev + semanasOmitidas);
+    var extra = Math.max(0, semTotalRef - SemMin);
+    var inc = 0.015 * Math.floor(extra/50);
+    var TR = Math.min(0.80, TR_base + inc);
+
+    // PR / AR
+    var PR = clamp(SR*TR, 1*SMLV, topePRsmlv*SMLV);
+    var AR = clamp(PR, 5*SMLV, 10*SMLV);
+
+    // FAC
+    var edadFR=Math.floor(yearsFrac(nac,FR));
+    var edadTabla=Math.max(55,Math.min(90,edadFR));
+    var fac=(FAC[genero]||{})[edadTabla];
+    if(!fac){ showErr('No hay factores FAC para la edad calculada.'); return; }
+    var FAC1=fac.f1, FAC2=fac.f2;
+
+    // FAC3
+    function pow(x){return Math.pow(1.03,x);}
+    var FAC3 = (pow(t)-1)/(pow(t+n)-1);
+    if(usarT1 && t1>0){ FAC3 = ((pow(t1)-1)/(pow(t1+n)-1)) * (t/t1); }
+
+    // VRA y VR
+    var VRA = (FAC1*PR + FAC2*AR) * FAC3;
+    var VR = VRA / (1 - 0.005);
+
+    // DTF opcional
+    var VR_actual=VR, factorDTF=1;
+    if(document.getElementById('fecha_calc') && $('fecha_calc').value){
+      var IPC=parseFloat(($('ipc') && $('ipc').value) || '0')/100;
+      var calc=new Date($('fecha_calc').value);
+      var dias=Math.max(0,daysBetween(FC,calc));
+      if(IPC>0 && dias>0){
+        var dtfAnual=(1+IPC)*(1+0.03);
+        factorDTF=Math.pow(dtfAnual, dias/365.25);
+        VR_actual=VR*factorDTF;
+      }
+    }
+
+    /* ------- salida numérica ------- */
+    out.hidden=false;
+    out.innerHTML='<div class="row" style="justify-content:space-between;gap:24px">'+
+      '<div><strong>FC:</strong> <span class="mono">'+dISO(FC)+'</span></div>'+
+      '<div><strong>FR:</strong> <span class="mono">'+dISO(FR)+'</span></div>'+
+      '<div><strong>t</strong>='+fmt(t)+' &nbsp; <strong>'+(usarT1?'t₁':'n')+'</strong>='+(usarT1?fmt(t1):fmt(n))+' &nbsp; <strong>n</strong>='+fmt(n)+'</div>'+
+    '</div>'+
+    '<table><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>'+
+      '<tr><td>Factor SMN (FR/FC)</td><td>'+fmt(factorSMN)+'</td></tr>'+
+      '<tr><td>SB (topado por norma)</td><td>'+fmtCOP(SB)+'</td></tr>'+
+      '<tr><td>SR</td><td>'+fmtCOP(SR)+'</td></tr>'+
+      '<tr><td>TR (con incremento por semanas)</td><td>'+ (TR*100).toFixed(2) +'%</td></tr>'+
+      '<tr><td>PR</td><td>'+fmtCOP(PR)+'</td></tr>'+
+      '<tr><td>AR</td><td>'+fmtCOP(AR)+'</td></tr>'+
+      '<tr><td>FAC1 / FAC2 / FAC3</td><td>'+fmt(FAC1)+' / '+fmt(FAC2)+' / '+fmt(FAC3)+'</td></tr>'+
+      '<tr><td>VRA</td><td><strong>'+fmtCOP(VRA)+'</strong></td></tr>'+
+      '<tr><td>VR = VRA/(1−0,005)</td><td><strong>'+fmtCOP(VR)+'</strong></td></tr>'+
+      (document.getElementById('fecha_calc') && $('fecha_calc').value ? '<tr><td>DTF pensional (factor≈'+fmt(factorDTF)+')</td><td><strong>'+fmtCOP(VR_actual)+'</strong></td></tr>' : '')+
+    '</tbody></table>'+
+    '<div class="hint">SemMin (año ER '+yearER+'): '+SemMin+'. Semanas ref.: '+fmt(semTotalRef)+'. Extra sobre mínimo: '+fmt(extra)+'.</div>';
+
+    /* ------- fórmulas ------- */
+    function num(x){return (typeof x==='number')?x.toLocaleString('es-CO',{maximumFractionDigits:6}):x;}
+    var fx=[];
+    fx.push('Fechas\n  FC = '+dISO(FC)+'\n  ER = '+dISO(ER)+'\n  FR = max(ER, FC + [(7·SemMin) − ('+(usarT1?'t₁':'t')+'·365,25)])\n     = max('+dISO(ER)+', '+dISO(new Date(FC.getTime()+Math.max(0,diasCumple)*86400000))+')\n');
+    var semanasOmitidas=t*semanasPorAnio;
+    var semTotalRef = usarT1 ? (semPrev+semanasOmitidas) : Math.min(SemMin, semPrev+semanasOmitidas);
+    var extra = Math.max(0, semTotalRef - SemMin);
+    var inc = 0.015 * Math.floor(extra/50);
+    fx.push('Semanas mínimas\n  SemMin (año ER '+yearER+') = '+SemMin+'\n  t (años omitidos) = '+num(t)+'\n  Semanas/año = 52,17857\n  Semanas omitidas = t × 52,17857 = '+num(t)+' × 52,17857 = '+num(semanasOmitidas)+'\n  Semanas ref. = '+(usarT1?'(sem_prev + semanas omitidas)':'min(SemMin, sem_prev + semanas omitidas)')+' = '+num(semPrev)+' + '+num(semanasOmitidas)+' ⇒ '+num(semTotalRef)+'\n  Extra = max(0, SemMin − Semanas ref.) = '+num(extra)+'\n');
+    fx.push('Salario de Referencia (SR)\n  SB topado = clamp(SB, 1·SMLV, topeSB) = clamp('+fmtCOP(SB0)+', '+fmtCOP(SMLV)+', '+fmtCOP(topSB)+') ⇒ '+fmtCOP(SB)+'\n  Factor SMN = SMN_FR/SMN_FC = '+num(smnFR)+' / '+num(smnFC)+' = '+num(factorSMN)+'\n  SR = SB · (SMN_FR/SMN_FC) = '+fmtCOP(SB)+' × '+num(factorSMN)+' = '+fmtCOP(SR)+'\n');
+    var s=SR/SMLV; var TR_base=clamp((65.5-0.5*s)/100,0.55,0.80);
+    fx.push('Tasa de reemplazo (TR)\n  s = SR / SMLV = '+fmtCOP(SR)+' / '+fmtCOP(SMLV)+' = '+num(s)+'\n  TR_base = (65,5 − 0,5·s)/100 = (65,5 − 0,5·'+num(s)+')/100 = '+(TR_base*100).toFixed(4)+'%\n  Incremento = 0,015 × ⌊Extra/50⌋ = 0,015 × ⌊'+num(extra)+'/50⌋ = '+(inc*100).toFixed(2)+'%\n  TR_final = min(80%, TR_base + Incremento)\n');
+    fx.push('PR y AR\n  PR = clamp(SR·TR, 1·SMLV, topePR·SMLV)\n  AR = clamp(PR, 5·SMLV, 10·SMLV)\n');
+    var edadFR=Math.floor(yearsFrac(nac,FR)); var edadTabla=Math.max(55,Math.min(90,edadFR)); var fac=(FAC[genero]||{})[edadTabla]; var FAC1=fac.f1, FAC2=fac.f2;
+    fx.push('Factores actuariales\n  Edad en FR = '+edadFR+' ⇒ Tabla 2 ('+genero+')\n  FAC1 = '+num(FAC1)+'   FAC2 = '+num(FAC2)+'\n  FAC3 = '+(usarT1&&t1>0?'[(1,03^t₁ − 1)/(1,03^{t₁+n} − 1)] × (t/t₁)':'(1,03^t − 1)/(1,03^{t+n} − 1)')+'\n');
+    fx.push('Valor del reconocimiento\n  VRA = [FAC1·PR + FAC2·AR] · FAC3\n  VR  = VRA / (1 − 0,005)\n');
+    fxText.textContent=fx.join('\n');
+    fxBox.hidden=false;
+
+    var copyBtn=document.getElementById('copyFx');
+    if(copyBtn){ copyBtn.onclick=function(){ try{ navigator.clipboard.writeText(fxText.textContent); copyBtn.textContent='¡Copiado!'; setTimeout(function(){copyBtn.textContent='Copiar fórmulas';},1500);}catch(e){} }; }
+  }catch(e){ showErr('Revisa fechas y números. Hubo un error inesperado.',e); }
+}
+</script>
+<footer class="foot"><div class="inner">DESPACHO LUIS BENEDICTO HERRERA DÍAZ</div></footer>
+
+</body>
+</html>
